@@ -228,7 +228,7 @@ function App() {
               <p className="editable-note">{t('about.note')}</p>
             </motion.div>
             <motion.div className="about-visual" {...reveal}>
-              <img src={asset('images/the-egg.jpg')} alt="The Egg" />
+              <img src={asset('images/about-visual.png')} alt="The Egg" />
               <span>THE EGG / MEMORY SITE</span>
             </motion.div>
             <div className="about-cards">

@@ -46,13 +46,3 @@ npm run preview
 
 预约流程明确标记为演示，不会提交到后端或创建真实预约。
 
-## 当前待补素材
-
-上传压缩包超过当前执行环境的 32 MiB 单文件读取上限，以下文件需要单独补入后再发布：
-
-- `public/images/floor-1.png`
-- `public/videos/floor-1-tour.mp4`
-- `public/videos/idol-promo-01.mp4`
-- `public/videos/idol-promo-02.mp4`
-
-页面已为这些路径完成播放器、比例、错误提示和响应式布局；补入原文件后不需要修改代码。
