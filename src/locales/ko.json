@@ -1,0 +1,22 @@
+{
+  "nav": {"home":"HOME","about":"ABOUT","explore":"EXPLORE","memora":"MEMORA","promotion":"PROMOTION","reservation":"RESERVATION","open":"메뉴 열기","close":"메뉴 닫기"},
+  "hero": {"eyebrow":"MEMORA OFFICIAL EXPERIENCE","title":"RE:CALL","tagline":"기억이 다시 빛나는 순간, 새로운 무대가 시작됩니다.","explore":"공간 탐험하기","reserve":"예약하기","scroll":"SCROLL TO RECALL"},
+  "about": {"eyebrow":"01 / ABOUT","title":"기억과 무대가 만나는 곳.","body":"Re:Call은 MEMORA와 The Egg의 전시 공간을 연결하는 몰입형 프로젝트입니다. 관객은 다섯 개 층을 이동하며 기억, 이미지, 사운드와 인터랙티브 퍼포먼스를 경험합니다.","note":"세부 프로젝트 소개는 공식 정보 확정 후 이 영역에서 쉽게 수정할 수 있습니다.","item1":"MEMORA","item1copy":"아홉 명의 가상 아이돌이 하나의 기억을 완성합니다.","item2":"THE EGG","item2copy":"전시와 퍼포먼스가 이어지는 다층 공간입니다.","item3":"INTERACTION","item3copy":"관객의 선택이 마지막 무대의 일부가 됩니다."},
+  "explore": {"eyebrow":"02 / EXPLORE","title":"다섯 층, 하나의 여정.","intro":"1F부터 5F까지 스크롤하며 Re:Call의 공간을 탐험하세요.","imageAlt":"{{floor}} {{name}} 공간 안내 이미지","missing":"공식 공간 이미지 준비 중","tourTitle":"1F EXHIBITION TOUR","tourBody":"1층 전시 공간과 관람 동선을 영상으로 확인하세요.","tourMissing":"1F 투어 영상 파일을 불러올 수 없습니다."},
+  "floors": {"1":{"name":"EXHIBITION","copy":"전시 공간과 관람 동선을 소개합니다. 세부 내용은 공식 이미지와 영상으로 제공됩니다."},"2":{"name":"CINEMA","copy":"폐허가 된 영화관에서 흩어진 장면과 잊힌 꿈의 흔적을 따라갑니다."},"3":{"name":"SCAR","copy":"붕괴된 공간을 통과하며 과거의 상처와 감정의 흔적을 마주합니다."},"4":{"name":"DREAM","copy":"빛과 사운드로 재구성된 기억의 방에서 흩어진 조각을 모읍니다."},"5":{"name":"FINAL STAGE","copy":"다섯 개의 공간 경험이 하나로 이어지는 MEMORA의 마지막 무대입니다."}},
+  "members": {"eyebrow":"03 / MEMORA","title":"아홉 개의 목소리, 하나의 기억.","intro":"멤버를 선택하면 PDF에 수록된 공식 프로필을 확인할 수 있습니다.","open":"{{name}} 프로필 열기","profile":"MEMBER PROFILE","close":"프로필 닫기","age":"나이","height":"키","birthday":"생일","position":"포지션","ability":"능력","nationality":"국적","personality":"성격","features":"특징"},
+  "profiles": {
+    "zena":{"age":"20","height":"169cm","birthday":"4월 10일","position":"Sub Vocal / Performer","ability":"Rhythm Sync","features":"활발하고 장난기가 많으며 사람들과 금방 친해진다. 분위기를 띄우는 타입이며, 가끔 감정에 솔직해서 충동적이다."},
+    "noba":{"age":"21","height":"168cm","birthday":"7월 21일","position":"Main Vocal","ability":"Sound Wave Energy","features":"밝고 활발한 성격의 팀 분위기 메이커. 감정 표현이 풍부하다."},
+    "aura":{"age":"22","height":"171cm","birthday":"3월 3일","position":"Leader / Main Dancer","ability":"Network Control","features":"침착하고 이성적인 리더. 전략적인 판단 능력이 뛰어나며 팀의 중심 역할을 한다."},
+    "neri":{"age":"20","height":"164cm","birthday":"5월 5일","position":"Sub Vocal","ability":"Light Motion Control","features":"수줍음이 많고 조용하다. 처음에는 낯을 가리지만 친해지면 따뜻하며, 멤버들을 조용히 도와준다."},
+    "lumi":{"age":"20","height":"165cm","birthday":"6월 24일","position":"Visual","ability":"Digital Creation","features":"창의적이고 호기심이 많다. 새로운 디자인과 아이디어를 좋아하며 창작할 때 자신감이 생기는 자유로운 성격이다."},
+    "nabi":{"nationality":"한국","position":"팀장 / 메인 보컬","personality":"침착하고 믿음직하며 확고하다."},
+    "xia":{"nationality":"중국","position":"메인 래퍼 / 막내","personality":"생각이 민첩하고 창의력이 풍부하다."},
+    "yilin":{"nationality":"중국","position":"리드 보컬","personality":"온화하고 사려 깊으며 세심하다."},
+    "yuju":{"nationality":"한국","position":"댄스 담당","personality":"명랑하고 열정이 강하며 행동력이 강하다."}
+  },
+  "promotion": {"eyebrow":"04 / PROMOTION","title":"MEMORA, 움직이는 기억.","intro":"두 편의 세로형 프로모션 필름을 감상하세요.","film1":"MEMORA PROMOTION FILM 01","film2":"MEMORA PROMOTION FILM 02","missing":"프로모션 영상 파일을 불러올 수 없습니다."},
+  "reservation": {"eyebrow":"05 / RESERVATION","title":"당신의 기억을 예약하세요.","demo":"DEMO RESERVATION · 실제 예약 또는 결제가 아닙니다.","step":"STEP {{current}} / 3","date":"희망 날짜","time":"희망 시간","people":"인원","name":"이름","email":"이메일","phone":"연락처","selectDate":"날짜를 선택하세요","selectTime":"시간을 선택하세요","peopleUnit":"명","next":"다음","back":"이전","review":"예약 내용 확인","confirm":"데모 요청 확인","successTitle":"데모 요청이 확인되었습니다.","successBody":"이 화면은 기능 시연용이며 실제 예약은 생성되지 않았습니다.","restart":"다시 작성","required":"필수 항목을 확인해 주세요.","invalidEmail":"올바른 이메일 주소를 입력해 주세요.","summaryDate":"날짜","summaryTime":"시간","summaryPeople":"인원","summaryContact":"연락처"},
+  "footer": {"copy":"RE:CALL — MEMORA","notice":"OFFICIAL EXPERIENCE WEBSITE · DEMO BUILD"}
+}

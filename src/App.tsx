@@ -1,0 +1,324 @@
+import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import { members, type Member } from './data/members'
+import { MemberModal } from './components/MemberModal'
+import { VideoPanel } from './components/VideoPanel'
+
+const navItems = ['home', 'about', 'explore', 'memora', 'promotion', 'reservation'] as const
+const languages = [
+  { value: 'ko', label: '한국어' },
+  { value: 'en', label: 'English' },
+  { value: 'zh', label: '中文' },
+]
+
+const reveal = {
+  initial: { opacity: 0, y: 38 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.18 },
+  transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+}
+
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+function FloorStory({ floor }: { floor: number }) {
+  const { t } = useTranslation()
+  const [missing, setMissing] = useState(false)
+  const name = t(`floors.${floor}.name`)
+
+  return (
+    <motion.article className={`floor-story ${floor % 2 === 0 ? 'floor-story--reverse' : ''}`} {...reveal}>
+      <div className="floor-visual">
+        {!missing ? (
+          <img
+            src={asset(`images/floor-${floor}.png`)}
+            alt={t('explore.imageAlt', { floor: `${floor}F`, name })}
+            onError={() => setMissing(true)}
+          />
+        ) : (
+          <div className="floor-missing">
+            <span>{String(floor).padStart(2, '0')} / FLOOR ASSET</span>
+            <p>{t('explore.missing')}</p>
+          </div>
+        )}
+      </div>
+      <div className="floor-copy">
+        <span className="floor-number">0{floor}</span>
+        <p className="eyebrow">{floor}F / MEMORY ROUTE</p>
+        <h3>{name}</h3>
+        <p>{t(`floors.${floor}.copy`)}</p>
+        <span className="floor-line" />
+      </div>
+    </motion.article>
+  )
+}
+
+interface ReservationData {
+  date: string
+  time: string
+  people: string
+  name: string
+  email: string
+  phone: string
+}
+
+const emptyReservation: ReservationData = { date: '', time: '', people: '1', name: '', email: '', phone: '' }
+
+function Reservation() {
+  const { t } = useTranslation()
+  const [step, setStep] = useState(1)
+  const [data, setData] = useState<ReservationData>(emptyReservation)
+  const [error, setError] = useState('')
+  const update = (field: keyof ReservationData, value: string) => setData((current) => ({ ...current, [field]: value }))
+
+  const next = () => {
+    if (step === 1 && (!data.date || !data.time || !data.people)) {
+      setError(t('reservation.required'))
+      return
+    }
+    if (step === 2) {
+      if (!data.name || !data.email || !data.phone) {
+        setError(t('reservation.required'))
+        return
+      }
+      if (!/^\S+@\S+\.\S+$/.test(data.email)) {
+        setError(t('reservation.invalidEmail'))
+        return
+      }
+    }
+    setError('')
+    setStep((current) => Math.min(current + 1, 3))
+  }
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault()
+    if (step < 3) next()
+    else setStep(4)
+  }
+
+  const restart = () => {
+    setData(emptyReservation)
+    setError('')
+    setStep(1)
+  }
+
+  return (
+    <section id="reservation" className="reservation section-pad">
+      <div className="section-shell">
+        <motion.div className="reservation-heading" {...reveal}>
+          <p className="eyebrow">{t('reservation.eyebrow')}</p>
+          <h2 className="section-title">{t('reservation.title')}</h2>
+          <p className="demo-note">{t('reservation.demo')}</p>
+        </motion.div>
+        <motion.div className="reservation-card" {...reveal}>
+          {step < 4 ? (
+            <form onSubmit={submit} noValidate>
+              <div className="reservation-progress">
+                <span>{t('reservation.step', { current: step })}</span>
+                <div><i style={{ width: `${(step / 3) * 100}%` }} /></div>
+              </div>
+
+              {step === 1 && (
+                <div className="form-grid">
+                  <label>{t('reservation.date')}<input type="date" value={data.date} onChange={(e) => update('date', e.target.value)} required /></label>
+                  <label>{t('reservation.time')}<input type="time" value={data.time} onChange={(e) => update('time', e.target.value)} required /></label>
+                  <label className="form-wide">{t('reservation.people')}<select value={data.people} onChange={(e) => update('people', e.target.value)}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count} {t('reservation.peopleUnit')}</option>)}</select></label>
+                </div>
+              )}
+
+              {step === 2 && (
+                <div className="form-grid">
+                  <label>{t('reservation.name')}<input autoComplete="name" value={data.name} onChange={(e) => update('name', e.target.value)} required /></label>
+                  <label>{t('reservation.email')}<input type="email" autoComplete="email" value={data.email} onChange={(e) => update('email', e.target.value)} required /></label>
+                  <label className="form-wide">{t('reservation.phone')}<input type="tel" autoComplete="tel" value={data.phone} onChange={(e) => update('phone', e.target.value)} required /></label>
+                </div>
+              )}
+
+              {step === 3 && (
+                <div className="reservation-summary">
+                  <h3>{t('reservation.review')}</h3>
+                  <dl>
+                    <div><dt>{t('reservation.summaryDate')}</dt><dd>{data.date}</dd></div>
+                    <div><dt>{t('reservation.summaryTime')}</dt><dd>{data.time}</dd></div>
+                    <div><dt>{t('reservation.summaryPeople')}</dt><dd>{data.people} {t('reservation.peopleUnit')}</dd></div>
+                    <div><dt>{t('reservation.summaryContact')}</dt><dd>{data.name}<br />{data.email}<br />{data.phone}</dd></div>
+                  </dl>
+                </div>
+              )}
+
+              {error && <p className="form-error" role="alert">{error}</p>}
+              <div className="form-actions">
+                {step > 1 && <button className="button button--ghost" type="button" onClick={() => { setError(''); setStep(step - 1) }}>{t('reservation.back')}</button>}
+                <button className="button" type="submit">{step === 3 ? t('reservation.confirm') : t('reservation.next')}</button>
+              </div>
+            </form>
+          ) : (
+            <div className="reservation-success" role="status">
+              <span>✓</span>
+              <h3>{t('reservation.successTitle')}</h3>
+              <p>{t('reservation.successBody')}</p>
+              <button className="button" type="button" onClick={restart}>{t('reservation.restart')}</button>
+            </div>
+          )}
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+function App() {
+  const { t, i18n } = useTranslation()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null)
+  const closeMember = useCallback(() => setSelectedMember(null), [])
+
+  useEffect(() => {
+    document.documentElement.lang = i18n.language === 'zh' ? 'zh-CN' : i18n.language
+  }, [i18n.language])
+
+  const changeLanguage = (language: string) => {
+    i18n.changeLanguage(language)
+    localStorage.setItem('recall-language', language)
+  }
+
+  return (
+    <div className="site">
+      <div className="noise" aria-hidden="true" />
+      <header className="site-header">
+        <a className="brand" href="#home" aria-label="Re:Call home">
+          <img src={asset('images/logo.png')} alt="MEMORA" />
+        </a>
+        <nav className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
+          {navItems.map((item) => <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>{t(`nav.${item}`)}</a>)}
+        </nav>
+        <div className="header-actions">
+          <label className="language-select">
+            <span className="sr-only">Language</span>
+            <select value={i18n.language} onChange={(e) => changeLanguage(e.target.value)}>
+              {languages.map((language) => <option key={language.value} value={language.value}>{language.label}</option>)}
+            </select>
+          </label>
+          <button className="menu-toggle" type="button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={t(menuOpen ? 'nav.close' : 'nav.open')}>
+            <span /><span />
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="home" className="hero">
+          <div className="hero-orbit" aria-hidden="true" />
+          <div className="hero-copy">
+            <motion.p className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{t('hero.eyebrow')}</motion.p>
+            <motion.h1 initial={{ opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.8 }}>{t('hero.title')}<span>MEMORA</span></motion.h1>
+            <motion.p className="hero-tagline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}>{t('hero.tagline')}</motion.p>
+            <motion.div className="hero-actions" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
+              <a className="button" href="#explore">{t('hero.explore')}</a>
+              <a className="button button--ghost" href="#reservation">{t('hero.reserve')}</a>
+            </motion.div>
+          </div>
+          <motion.div className="hero-poster" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 0.2 }}>
+            <span className="poster-code">RE:CALL // 09 SIGNALS</span>
+            <img src={asset('images/group-poster.png')} alt="MEMORA nine-member group poster" />
+          </motion.div>
+          <a className="scroll-cue" href="#about">{t('hero.scroll')}<span /></a>
+        </section>
+
+        <section id="about" className="about section-pad">
+          <div className="section-shell about-grid">
+            <motion.div {...reveal}>
+              <p className="eyebrow">{t('about.eyebrow')}</p>
+              <h2 className="section-title">{t('about.title')}</h2>
+              <p className="lead-copy">{t('about.body')}</p>
+              <p className="editable-note">{t('about.note')}</p>
+            </motion.div>
+            <motion.div className="about-visual" {...reveal}>
+              <img src={asset('images/the-egg.jpg')} alt="The Egg" />
+              <span>THE EGG / MEMORY SITE</span>
+            </motion.div>
+            <div className="about-cards">
+              {[1,2,3].map((item) => (
+                <motion.article key={item} {...reveal}>
+                  <span>0{item}</span><h3>{t(`about.item${item}`)}</h3><p>{t(`about.item${item}copy`)}</p>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="explore" className="explore section-pad">
+          <div className="section-shell">
+            <motion.div className="section-heading" {...reveal}>
+              <p className="eyebrow">{t('explore.eyebrow')}</p>
+              <h2 className="section-title">{t('explore.title')}</h2>
+              <p className="lead-copy">{t('explore.intro')}</p>
+            </motion.div>
+            <div className="floor-list">
+              {[1,2,3,4,5].map((floor) => (
+                <div key={floor}>
+                  <FloorStory floor={floor} />
+                  {floor === 1 && (
+                    <motion.div className="tour-video" {...reveal}>
+                      <div><p className="eyebrow">16:9 / GUIDED ROUTE</p><h3>{t('explore.tourTitle')}</h3><p>{t('explore.tourBody')}</p></div>
+                      <VideoPanel src={asset('videos/floor-1-tour.mp4')} poster={asset('images/group-poster.png')} title={t('explore.tourTitle')} ratio="landscape" missingMessage={t('explore.tourMissing')} />
+                    </motion.div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="memora" className="memora section-pad">
+          <div className="section-shell">
+            <motion.div className="section-heading" {...reveal}>
+              <p className="eyebrow">{t('members.eyebrow')}</p>
+              <h2 className="section-title">{t('members.title')}</h2>
+              <p className="lead-copy">{t('members.intro')}</p>
+            </motion.div>
+            <div className="member-stage">
+              {members.map((member, index) => (
+                <motion.button
+                  key={member.id}
+                  className="member-card"
+                  type="button"
+                  onClick={() => setSelectedMember(member)}
+                  aria-label={t('members.open', { name: member.name })}
+                  style={{ '--member-accent': member.accent } as React.CSSProperties}
+                  initial={{ opacity: 0, y: 35 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.055, duration: 0.5 }}
+                >
+                  <span className="member-index">{String(index + 1).padStart(2, '0')}</span>
+                  <img src={asset(member.image)} alt="" />
+                  <strong>{member.name}</strong>
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="promotion" className="promotion section-pad">
+          <div className="section-shell">
+            <motion.div className="promotion-heading" {...reveal}>
+              <p className="eyebrow">{t('promotion.eyebrow')}</p>
+              <h2 className="section-title">{t('promotion.title')}</h2>
+              <p className="lead-copy">{t('promotion.intro')}</p>
+            </motion.div>
+            <div className="promo-grid">
+              <motion.div {...reveal}><VideoPanel src={asset('videos/idol-promo-01.mp4')} poster={asset('images/group-poster.png')} title={t('promotion.film1')} ratio="portrait" missingMessage={t('promotion.missing')} /></motion.div>
+              <motion.div {...reveal}><VideoPanel src={asset('videos/idol-promo-02.mp4')} poster={asset('images/group-poster.png')} title={t('promotion.film2')} ratio="portrait" missingMessage={t('promotion.missing')} /></motion.div>
+            </div>
+          </div>
+        </section>
+
+        <Reservation />
+      </main>
+
+      <footer><div className="section-shell"><strong>{t('footer.copy')}</strong><span>{t('footer.notice')}</span></div></footer>
+      <MemberModal member={selectedMember} onClose={closeMember} asset={asset} />
+    </div>
+  )
+}
+
+export default App

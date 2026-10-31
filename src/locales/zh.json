@@ -1,0 +1,22 @@
+{
+  "nav": {"home":"HOME","about":"ABOUT","explore":"EXPLORE","memora":"MEMORA","promotion":"PROMOTION","reservation":"RESERVATION","open":"打开菜单","close":"关闭菜单"},
+  "hero": {"eyebrow":"MEMORA OFFICIAL EXPERIENCE","title":"RE:CALL","tagline":"当记忆再次亮起，新的舞台由此开始。","explore":"探索空间","reserve":"预约体验","scroll":"SCROLL TO RECALL"},
+  "about": {"eyebrow":"01 / ABOUT","title":"记忆与舞台交汇之处。","body":"Re:Call 是连接 MEMORA 与 The Egg 展览空间的沉浸式项目。观众将在五个楼层中体验记忆、影像、声音与互动演出。","note":"更详细的项目介绍可在官方资料确认后于此处直接更新。","item1":"MEMORA","item1copy":"九位虚拟偶像共同完成一段记忆。","item2":"THE EGG","item2copy":"展览与演出彼此连接的多层空间。","item3":"INTERACTION","item3copy":"观众的选择将成为最终舞台的一部分。"},
+  "explore": {"eyebrow":"02 / EXPLORE","title":"五层空间，一段旅程。","intro":"从1F滚动至5F，探索 Re:Call 的完整空间。","imageAlt":"{{floor}} {{name}} 空间介绍图","missing":"官方楼层图片准备中","tourTitle":"1F EXHIBITION TOUR","tourBody":"通过视频了解一楼展览空间与参观动线。","tourMissing":"无法加载一楼动线视频文件。"},
+  "floors": {"1":{"name":"EXHIBITION","copy":"介绍展览空间及参观动线，具体内容以官方图片与视频为准。"},"2":{"name":"CINEMA","copy":"在废弃电影院中追随散落的画面与被遗忘的梦想。"},"3":{"name":"SCAR","copy":"穿过崩塌的空间，直面过去的伤痕与情感痕迹。"},"4":{"name":"DREAM","copy":"在由光线与声音重构的记忆房间中收集碎片。"},"5":{"name":"FINAL STAGE","copy":"五层空间体验最终汇聚为 MEMORA 的终场舞台。"}},
+  "members": {"eyebrow":"03 / MEMORA","title":"九种声音，一段记忆。","intro":"点击成员即可查看成员PDF中收录的官方资料。","open":"打开{{name}}的成员资料","profile":"MEMBER PROFILE","close":"关闭成员资料","age":"年龄","height":"身高","birthday":"生日","position":"定位","ability":"能力","nationality":"国籍","personality":"性格","features":"特点"},
+  "profiles": {
+    "zena":{"age":"20","height":"169cm","birthday":"4月10日","position":"Sub Vocal / Performer","ability":"Rhythm Sync","features":"性格活泼、喜欢开玩笑，能很快与人熟悉并带动气氛；有时会因坦率表达情绪而显得冲动。"},
+    "noba":{"age":"21","height":"168cm","birthday":"7月21日","position":"Main Vocal","ability":"Sound Wave Energy","features":"性格明亮活泼，是团队的气氛制造者，情感表达丰富。"},
+    "aura":{"age":"22","height":"171cm","birthday":"3月3日","position":"Leader / Main Dancer","ability":"Network Control","features":"沉着理性的队长，擅长战略判断，是团队的核心。"},
+    "neri":{"age":"20","height":"164cm","birthday":"5月5日","position":"Sub Vocal","ability":"Light Motion Control","features":"害羞安静，刚认识时比较拘谨，熟悉后温暖亲切，会默默帮助成员。"},
+    "lumi":{"age":"20","height":"165cm","birthday":"6月24日","position":"Visual","ability":"Digital Creation","features":"富有创造力和好奇心，喜欢新设计与新想法，在创作时最有自信，性格自由。"},
+    "nabi":{"nationality":"韩国","position":"队长 / 主唱","personality":"沉着、可靠且意志坚定。"},
+    "xia":{"nationality":"中国","position":"主说唱 / 忙内","personality":"思维敏捷，富有创造力。"},
+    "yilin":{"nationality":"中国","position":"领唱","personality":"温和、体贴且细心。"},
+    "yuju":{"nationality":"韩国","position":"舞蹈担当","personality":"开朗热情，行动力强。"}
+  },
+  "promotion": {"eyebrow":"04 / PROMOTION","title":"MEMORA，流动的记忆。","intro":"观看两支 MEMORA 竖屏宣传影片。","film1":"MEMORA PROMOTION FILM 01","film2":"MEMORA PROMOTION FILM 02","missing":"无法加载宣传视频文件。"},
+  "reservation": {"eyebrow":"05 / RESERVATION","title":"预约你的记忆之旅。","demo":"演示预约 · 不会生成真实预约或付款。","step":"第 {{current}} / 3 步","date":"期望日期","time":"期望时间","people":"人数","name":"姓名","email":"电子邮箱","phone":"联系电话","selectDate":"请选择日期","selectTime":"请选择时间","peopleUnit":"人","next":"下一步","back":"上一步","review":"确认预约信息","confirm":"确认演示请求","successTitle":"演示请求已确认。","successBody":"此流程仅用于功能演示，不会生成真实预约。","restart":"重新填写","required":"请完成所有必填项。","invalidEmail":"请输入有效的电子邮箱。","summaryDate":"日期","summaryTime":"时间","summaryPeople":"人数","summaryContact":"联系方式"},
+  "footer": {"copy":"RE:CALL — MEMORA","notice":"OFFICIAL EXPERIENCE WEBSITE · DEMO BUILD"}
+}
