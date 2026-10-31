@@ -25,6 +25,7 @@ npm run preview
 - `public/videos/floor-1-tour.mp4`
 - `public/videos/idol-promo-01.mp4`
 - `public/videos/idol-promo-02.mp4`
+- `public/images/about-visual.png`
 - `public/references/member-profiles.pdf`
 
 所有运行时素材路径均通过 `import.meta.env.BASE_URL` 生成，当前 GitHub Pages 基础路径为 `/Hey_Studio/`。若仓库名变化，请同步更新 `vite.config.ts` 的 `base`。

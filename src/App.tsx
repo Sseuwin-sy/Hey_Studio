@@ -66,40 +66,29 @@ const emptyReservation: ReservationData = { date: '', time: '', people: '1', nam
 
 function Reservation() {
   const { t } = useTranslation()
-  const [step, setStep] = useState(1)
   const [data, setData] = useState<ReservationData>(emptyReservation)
   const [error, setError] = useState('')
+  const [submitted, setSubmitted] = useState(false)
   const update = (field: keyof ReservationData, value: string) => setData((current) => ({ ...current, [field]: value }))
-
-  const next = () => {
-    if (step === 1 && (!data.date || !data.time || !data.people)) {
-      setError(t('reservation.required'))
-      return
-    }
-    if (step === 2) {
-      if (!data.name || !data.email || !data.phone) {
-        setError(t('reservation.required'))
-        return
-      }
-      if (!/^\S+@\S+\.\S+$/.test(data.email)) {
-        setError(t('reservation.invalidEmail'))
-        return
-      }
-    }
-    setError('')
-    setStep((current) => Math.min(current + 1, 3))
-  }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (step < 3) next()
-    else setStep(4)
+    if (!data.date || !data.time || !data.people || !data.name || !data.email || !data.phone) {
+      setError(t('reservation.required'))
+      return
+    }
+    if (!/^\S+@\S+\.\S+$/.test(data.email)) {
+      setError(t('reservation.invalidEmail'))
+      return
+    }
+    setError('')
+    setSubmitted(true)
   }
 
   const restart = () => {
     setData(emptyReservation)
     setError('')
-    setStep(1)
+    setSubmitted(false)
   }
 
   return (
@@ -111,46 +100,53 @@ function Reservation() {
           <p className="demo-note">{t('reservation.demo')}</p>
         </motion.div>
         <motion.div className="reservation-card" {...reveal}>
-          {step < 4 ? (
-            <form onSubmit={submit} noValidate>
-              <div className="reservation-progress">
-                <span>{t('reservation.step', { current: step })}</span>
-                <div><i style={{ width: `${(step / 3) * 100}%` }} /></div>
-              </div>
-
-              {step === 1 && (
-                <div className="form-grid">
-                  <label>{t('reservation.date')}<input type="date" value={data.date} onChange={(e) => update('date', e.target.value)} required /></label>
-                  <label>{t('reservation.time')}<input type="time" value={data.time} onChange={(e) => update('time', e.target.value)} required /></label>
-                  <label className="form-wide">{t('reservation.people')}<select value={data.people} onChange={(e) => update('people', e.target.value)}>{[1,2,3,4,5,6].map((count) => <option key={count} value={count}>{count} {t('reservation.peopleUnit')}</option>)}</select></label>
+          {!submitted ? (
+            <form className="booking-layout" onSubmit={submit} noValidate>
+              <section className="booking-options" aria-labelledby="booking-options-title">
+                <div className="booking-panel-head">
+                  <span>RE:CALL / 01</span>
+                  <h3 id="booking-options-title">{t('reservation.selection')}</h3>
                 </div>
-              )}
+                <label className="booking-choice">
+                  <span className="choice-number">01</span>
+                  <span className="choice-copy"><b>{t('reservation.date')}</b><small>{t('reservation.dateHint')}</small></span>
+                  <input type="date" value={data.date} onChange={(e) => update('date', e.target.value)} required />
+                </label>
+                <label className="booking-choice">
+                  <span className="choice-number">02</span>
+                  <span className="choice-copy"><b>{t('reservation.time')}</b><small>{t('reservation.timeHint')}</small></span>
+                  <input type="time" value={data.time} onChange={(e) => update('time', e.target.value)} required />
+                </label>
+                <div className="booking-choice booking-choice--guests">
+                  <span className="choice-number">03</span>
+                  <span className="choice-copy"><b>{t('reservation.people')}</b><small>{t('reservation.peopleHint')}</small></span>
+                  <div className="guest-options" role="group" aria-label={t('reservation.people')}>
+                    {[1, 2, 3, 4, 5, 6].map((count) => (
+                      <button key={count} className={data.people === String(count) ? 'active' : ''} type="button" onClick={() => update('people', String(count))} aria-pressed={data.people === String(count)}>{count}</button>
+                    ))}
+                  </div>
+                </div>
+              </section>
 
-              {step === 2 && (
+              <aside className="booking-details" aria-labelledby="booking-details-title">
+                <div className="booking-panel-head">
+                  <span>RE:CALL / 02</span>
+                  <h3 id="booking-details-title">{t('reservation.details')}</h3>
+                </div>
                 <div className="form-grid">
                   <label>{t('reservation.name')}<input autoComplete="name" value={data.name} onChange={(e) => update('name', e.target.value)} required /></label>
                   <label>{t('reservation.email')}<input type="email" autoComplete="email" value={data.email} onChange={(e) => update('email', e.target.value)} required /></label>
                   <label className="form-wide">{t('reservation.phone')}<input type="tel" autoComplete="tel" value={data.phone} onChange={(e) => update('phone', e.target.value)} required /></label>
                 </div>
-              )}
-
-              {step === 3 && (
-                <div className="reservation-summary">
-                  <h3>{t('reservation.review')}</h3>
-                  <dl>
-                    <div><dt>{t('reservation.summaryDate')}</dt><dd>{data.date}</dd></div>
-                    <div><dt>{t('reservation.summaryTime')}</dt><dd>{data.time}</dd></div>
-                    <div><dt>{t('reservation.summaryPeople')}</dt><dd>{data.people} {t('reservation.peopleUnit')}</dd></div>
-                    <div><dt>{t('reservation.summaryContact')}</dt><dd>{data.name}<br />{data.email}<br />{data.phone}</dd></div>
-                  </dl>
-                </div>
-              )}
-
-              {error && <p className="form-error" role="alert">{error}</p>}
-              <div className="form-actions">
-                {step > 1 && <button className="button button--ghost" type="button" onClick={() => { setError(''); setStep(step - 1) }}>{t('reservation.back')}</button>}
-                <button className="button" type="submit">{step === 3 ? t('reservation.confirm') : t('reservation.next')}</button>
-              </div>
+                <dl className="booking-summary">
+                  <div><dt>{t('reservation.summaryDate')}</dt><dd>{data.date || t('reservation.notSelected')}</dd></div>
+                  <div><dt>{t('reservation.summaryTime')}</dt><dd>{data.time || t('reservation.notSelected')}</dd></div>
+                  <div><dt>{t('reservation.summaryPeople')}</dt><dd>{data.people} {t('reservation.peopleUnit')}</dd></div>
+                </dl>
+                {error && <p className="form-error" role="alert">{error}</p>}
+                <button className="button booking-submit" type="submit">{t('reservation.confirm')}</button>
+                <p className="booking-disclaimer">{t('reservation.demo')}</p>
+              </aside>
             </form>
           ) : (
             <div className="reservation-success" role="status">
@@ -289,7 +285,6 @@ function App() {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.055, duration: 0.5 }}
                 >
-                  <span className="member-index">{String(index + 1).padStart(2, '0')}</span>
                   <img src={asset(member.image)} alt="" />
                   <strong>{member.name}</strong>
                 </motion.button>
