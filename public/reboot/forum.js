@@ -19,7 +19,7 @@ const resident = p => p.round === game.loop && (!p.trash || game.recovered)
 const allowed = p => resident(p) || game.evidence.includes(p.id)
 const captured = id => game.evidence.includes(id)
 let active = 'home', chosen = '', showDiff = false, confirming = false
-let stack = ['home'], pos = 0, timer, audio
+let timer, audio
 
 function save() {
   try { localStorage.setItem(saveKey, JSON.stringify(game)) }
@@ -43,7 +43,10 @@ function play() {
 }
 function go(id, push=true) {
   if (!destination.includes(id) && !posts.some(p => p.id === id && allowed(p))) id = 'home'
-  if (push && id !== active) { stack = stack.slice(0,pos+1); stack.push(id); pos++ }
+  if (history.state?.forumPage !== id) {
+    if (push) history.pushState({forumPage:id}, '')
+    else history.replaceState({forumPage:id}, '')
+  }
   active = id; chosen = ''; confirming = false
   if (byId(id) && !game.opened.includes(id)) { game.opened.push(id); save() }
   draw()
@@ -119,12 +122,9 @@ function section() {
 }
 function draw() {
   const post=byId(active), name=post?.title || names[active]
-  $('#tab-title').textContent=name+' · 江城旧事论坛'
-  $('#address').textContent='江城旧事论坛 / '+name
   document.title=name+' · 零点重启'
   $('#where').textContent=name
   $('#period').textContent='二〇〇七年六月　｜　'+rights[game.loop]
-  $('#back').disabled=pos===0; $('#forward').disabled=pos===stack.length-1
   $('#nav').innerHTML=primary.map(id=>entry(id,names[id],(post?'files':active)===id?'current':'')).join('')
   $('#page').innerHTML=section()
   $('#side').innerHTML=panel('我的资料','<div class="profile"><div class="stamp">林</div><div><b>林弥</b><small>'+rights[game.loop]+'</small></div></div><dl><dt>当前卷次</dt><dd>第'+['一','二','三'][game.loop]+'卷</dd><dt>收藏证据</dt><dd>'+game.evidence.length+' 份</dd></dl>')+
@@ -139,10 +139,10 @@ function handle(id) {
     case 'next':
       if (!captured('emergency-log') || (game.loop===1 && (!['voice','patient-card','emergency-log-b'].every(captured) || !game.compared))) { tell(hints[game.loop]); return }
       if (game.loop>=2) return
-      game.loop++; save(); stack=['home']; pos=0; go('home',false); tell('换卷完成，证据夹已随卷带入。'); return
+      game.loop++; save(); go('home',false); tell('换卷完成，证据夹已随卷带入。'); return
     case 'confirm': confirming=true; break
     case 'cancel': confirming=false; break
-    case 'reset': game=fresh(); stack=['home']; pos=0; showDiff=false; save(); go('home',false); return
+    case 'reset': game=fresh(); showDiff=false; save(); go('home',false); return
     default: if (id.startsWith('end-') && game.solved && Object.hasOwn(endings,id.slice(4))) game.ending=id.slice(4)
   }
   save(); play(); draw()
@@ -154,9 +154,6 @@ document.addEventListener('click', e=>{
   if (page) go(page)
   else if(cmd) handle(cmd)
   else if(clue) { if(chosen) link(chosen,clue); else {chosen=clue;draw()} }
-  else if(btn.id==='back' && pos>0) go(stack[--pos],false)
-  else if(btn.id==='forward' && pos<stack.length-1) go(stack[++pos],false)
-  else if(btn.id==='refresh') {draw();tell('本页已刷新。')}
 })
 document.addEventListener('dragstart',e=>{if(e.target.dataset.clue)e.dataTransfer.setData('text/plain',e.target.dataset.clue)})
 document.addEventListener('dragover',e=>{if(e.target.closest('[data-clue]'))e.preventDefault()})
@@ -170,5 +167,8 @@ document.addEventListener('submit',e=>{
   if(new FormData(e.target).get('answer')!=='1') return tell('这和委托书上的签字不符，再核对一次。')
   game.solved=true;save();play();draw()
 })
-go(game.ending?'control':'home',false)
-stack=[active]
+function restorePage() {
+  go(history.state?.forumPage ?? (game.ending ? 'control' : 'home'), false)
+}
+window.addEventListener('popstate', restorePage)
+restorePage()
