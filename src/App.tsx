@@ -244,6 +244,20 @@ function App() {
           <a className="scroll-cue" href="#about">{t('hero.scroll')}<span /></a>
         </section>
 
+        <section className="memory-portal section-shell" aria-label={t('nav.explore')}>
+          <div className="portal-heading"><span>MEMORA / MEMORY ROUTE</span><span aria-hidden="true">✦ &nbsp; ✧ &nbsp; ✦</span></div>
+          <div className="portal-cards">
+            {(['about', 'explore', 'memora', 'promotion', 'reservation'] as const).map((item, index) => (
+              <a className="portal-card" href={`#${item}`} key={item}>
+                <span className="portal-index">0{index + 1} / MEMORA</span>
+                <span className="portal-star" aria-hidden="true">✧</span>
+                <strong>{t(`nav.${item}`)}</strong>
+                <span className="portal-bottom" aria-hidden="true">✦</span>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section id="about" className="about section-pad">
           <div className="section-shell about-grid">
             <motion.div {...reveal}>
