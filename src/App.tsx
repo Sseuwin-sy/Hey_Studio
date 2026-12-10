@@ -1,4 +1,4 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { motion, useSpring } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { members, type Member } from './data/members'
@@ -20,6 +20,40 @@ const reveal = {
 }
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
+
+function DreamAtmosphere() {
+  const glow = useRef<HTMLDivElement>(null)
+  const cursor = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const preference = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)')
+    const move = (event: PointerEvent) => {
+      if (!preference.matches || event.pointerType !== 'mouse') return
+      glow.current?.style.setProperty('--light-x', `${event.clientX}px`)
+      glow.current?.style.setProperty('--light-y', `${event.clientY}px`)
+      if (cursor.current) {
+        cursor.current.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
+        cursor.current.classList.add('is-visible')
+        cursor.current.classList.toggle('is-active', event.target instanceof Element && Boolean(event.target.closest('a, button, select, input, video')))
+      }
+    }
+    const hide = () => cursor.current?.classList.remove('is-visible')
+    window.addEventListener('pointermove', move, { passive: true })
+    document.documentElement.addEventListener('pointerleave', hide)
+    window.addEventListener('blur', hide)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      document.documentElement.removeEventListener('pointerleave', hide)
+      window.removeEventListener('blur', hide)
+    }
+  }, [])
+
+  return <>
+    <div className="dream-atmosphere" ref={glow} aria-hidden="true"><div className="dream-stars" /><div className="dream-mist" /></div>
+    <div className="dream-cursor" ref={cursor} aria-hidden="true"><span /></div>
+    <div className="dream-opening" aria-hidden="true"><div className="opening-orbit"><span>✦</span></div><div className="opening-word">MEMORA</div></div>
+  </>
+}
 
 function FloorStory({ floor }: { floor: number }) {
   const { t } = useTranslation()
@@ -203,6 +237,7 @@ function App() {
 
   return (
     <div className="site">
+      <DreamAtmosphere />
       <div className="noise" aria-hidden="true" />
       <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
       <header className="site-header">
