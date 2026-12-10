@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { motion, useSpring } from 'framer-motion'
+import { motion, MotionConfig, useSpring } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { members, type Member } from './data/members'
 import { MemberModal } from './components/MemberModal'
@@ -13,11 +13,15 @@ const languages = [
 ]
 
 const reveal = {
-  initial: { opacity: 0, y: 38 },
-  whileInView: { opacity: 1, y: 0 },
+  initial: { opacity: 0, y: 22, filter: 'blur(3px)' },
+  whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
   viewport: { once: true, amount: 0.18 },
   transition: { duration: 0.75, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
 }
+
+const headingGroup = { hidden: {}, visible: { transition: { staggerChildren: 0.14 } } }
+const headingLine = { hidden: { opacity: 0, y: 10, filter: 'blur(3px)' }, visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: .7 } } }
+const headingReveal = { variants: headingGroup, initial: 'hidden', whileInView: 'visible', viewport: { once: true, amount: .18 } } as const
 
 const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
@@ -31,6 +35,8 @@ function DreamAtmosphere() {
       if (!preference.matches || event.pointerType !== 'mouse') return
       glow.current?.style.setProperty('--light-x', `${event.clientX}px`)
       glow.current?.style.setProperty('--light-y', `${event.clientY}px`)
+      glow.current?.style.setProperty('--star-x', `${(event.clientX / window.innerWidth - .5) * 12}px`)
+      glow.current?.style.setProperty('--star-y', `${(event.clientY / window.innerHeight - .5) * 12}px`)
       if (cursor.current) {
         cursor.current.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
         cursor.current.classList.add('is-visible')
@@ -49,10 +55,22 @@ function DreamAtmosphere() {
   }, [])
 
   return <>
-    <div className="dream-atmosphere" ref={glow} aria-hidden="true"><div className="dream-stars" /><div className="dream-mist" /></div>
+    <div className="dream-atmosphere" ref={glow} aria-hidden="true"><div className="dream-parallax"><div className="dream-stars" /><div className="dream-sparks" /></div><div className="dream-mist" /><div className="dream-meteor" /></div>
     <div className="dream-cursor" ref={cursor} aria-hidden="true"><span /></div>
     <div className="dream-opening" aria-hidden="true"><div className="opening-orbit"><span>✦</span></div><div className="opening-word">MEMORA</div></div>
   </>
+}
+
+function imageParallax(event: React.PointerEvent<HTMLDivElement>) {
+  if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const bounds = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--image-x', `${(event.clientX / bounds.width - bounds.left / bounds.width - .5) * 5}px`)
+  event.currentTarget.style.setProperty('--image-y', `${(event.clientY / bounds.height - bounds.top / bounds.height - .5) * 5}px`)
+}
+
+function resetImageParallax(event: React.PointerEvent<HTMLDivElement>) {
+  event.currentTarget.style.removeProperty('--image-x')
+  event.currentTarget.style.removeProperty('--image-y')
 }
 
 function FloorStory({ floor }: { floor: number }) {
@@ -62,7 +80,8 @@ function FloorStory({ floor }: { floor: number }) {
 
   return (
     <motion.article className={`floor-story ${floor % 2 === 0 ? 'floor-story--reverse' : ''}`} {...reveal}>
-      <div className="floor-visual">
+      <div className="floor-visual" onPointerMove={imageParallax} onPointerLeave={resetImageParallax}>
+        <span className="image-registration" aria-hidden="true" />
         {!missing ? (
           <img
             src={asset(`images/floor-${floor}.png`)}
@@ -128,10 +147,10 @@ function Reservation() {
   return (
     <section id="reservation" className="reservation section-pad">
       <div className="section-shell">
-        <motion.div className="reservation-heading" {...reveal}>
-          <p className="eyebrow">{t('reservation.eyebrow')}</p>
-          <h2 className="section-title">{t('reservation.title')}</h2>
-          <p className="demo-note">{t('reservation.demo')}</p>
+        <motion.div className="reservation-heading" {...headingReveal}>
+          <motion.p className="eyebrow" variants={headingLine}>{t('reservation.eyebrow')}</motion.p>
+          <motion.h2 className="section-title" variants={headingLine}>{t('reservation.title')}</motion.h2>
+          <motion.p className="demo-note" variants={headingLine}>{t('reservation.demo')}</motion.p>
         </motion.div>
         <motion.div className="reservation-card" {...reveal}>
           {!submitted ? (
@@ -225,6 +244,7 @@ function App() {
   }
 
   const movePoster = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const bounds = event.currentTarget.getBoundingClientRect()
     posterX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 20)
     posterY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 16)
@@ -236,7 +256,7 @@ function App() {
   }
 
   return (
-    <div className="site">
+    <MotionConfig reducedMotion="user"><div className="site">
       <DreamAtmosphere />
       <div className="noise" aria-hidden="true" />
       <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
@@ -265,7 +285,7 @@ function App() {
           <div className="hero-orbit" aria-hidden="true" />
           <div className="hero-copy">
             <motion.p className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{t('hero.eyebrow')}</motion.p>
-            <motion.h1 initial={{ opacity: 0, y: 34 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25, duration: 0.8 }}>{t('hero.title')}<span>MEMORA</span></motion.h1>
+            <motion.h1 initial={{ opacity: 0, y: 22, filter: 'blur(3px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ delay: 0.25, duration: 0.8 }}>{t('hero.title')}<motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.8 }}>MEMORA</motion.span></motion.h1>
             <motion.p className="hero-tagline" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55 }}>{t('hero.tagline')}</motion.p>
             <motion.div className="hero-actions" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7 }}>
               <a className="button" href="#explore">{t('hero.explore')}</a>
@@ -295,14 +315,15 @@ function App() {
 
         <section id="about" className="about section-pad">
           <div className="section-shell about-grid">
-            <motion.div {...reveal}>
-              <p className="eyebrow">{t('about.eyebrow')}</p>
-              <h2 className="section-title">{t('about.title')}</h2>
-              <p className="lead-copy">{t('about.body')}</p>
-              <p className="editable-note">{t('about.note')}</p>
+            <motion.div {...headingReveal}>
+              <motion.p className="eyebrow" variants={headingLine}>{t('about.eyebrow')}</motion.p>
+              <motion.h2 className="section-title" variants={headingLine}>{t('about.title')}</motion.h2>
+              <motion.p className="lead-copy" variants={headingLine}>{t('about.body')}</motion.p>
+              <motion.p className="editable-note" variants={headingLine}>{t('about.note')}</motion.p>
             </motion.div>
-            <motion.div className="about-visual" {...reveal}>
+            <motion.div className="about-visual" {...reveal} onPointerMove={imageParallax} onPointerLeave={resetImageParallax}>
               <img src={asset('images/about-visual.png')} alt="The Egg" />
+              <span className="image-registration" aria-hidden="true" />
               <span>THE EGG / MEMORY SITE</span>
             </motion.div>
             <div className="about-cards">
@@ -317,10 +338,10 @@ function App() {
 
         <section id="explore" className="explore section-pad">
           <div className="section-shell">
-            <motion.div className="section-heading" {...reveal}>
-              <p className="eyebrow">{t('explore.eyebrow')}</p>
-              <h2 className="section-title">{t('explore.title')}</h2>
-              <p className="lead-copy">{t('explore.intro')}</p>
+            <motion.div className="section-heading" {...headingReveal}>
+              <motion.p className="eyebrow" variants={headingLine}>{t('explore.eyebrow')}</motion.p>
+              <motion.h2 className="section-title" variants={headingLine}>{t('explore.title')}</motion.h2>
+              <motion.p className="lead-copy" variants={headingLine}>{t('explore.intro')}</motion.p>
             </motion.div>
             <div className="floor-list">
               {[1,2,3,4,5].map((floor) => (
@@ -340,10 +361,10 @@ function App() {
 
         <section id="memora" className="memora section-pad">
           <div className="section-shell">
-            <motion.div className="section-heading" {...reveal}>
-              <p className="eyebrow">{t('members.eyebrow')}</p>
-              <h2 className="section-title">{t('members.title')}</h2>
-              <p className="lead-copy">{t('members.intro')}</p>
+            <motion.div className="section-heading" {...headingReveal}>
+              <motion.p className="eyebrow" variants={headingLine}>{t('members.eyebrow')}</motion.p>
+              <motion.h2 className="section-title" variants={headingLine}>{t('members.title')}</motion.h2>
+              <motion.p className="lead-copy" variants={headingLine}>{t('members.intro')}</motion.p>
             </motion.div>
             <div className="member-stage">
               {members.map((member, index) => (
@@ -359,6 +380,7 @@ function App() {
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.055, duration: 0.5 }}
                 >
+                  <motion.span className="member-star" aria-hidden="true" initial={{ opacity: .12 }} whileInView={{ opacity: .7 }} viewport={{ once: true, amount: .2 }} transition={{ delay: index * .13, duration: .8 }} />
                   <img src={asset(member.image)} alt="" />
                   <strong>{member.name}</strong>
                 </motion.button>
@@ -369,10 +391,10 @@ function App() {
 
         <section id="promotion" className="promotion section-pad">
           <div className="section-shell">
-            <motion.div className="promotion-heading" {...reveal}>
-              <p className="eyebrow">{t('promotion.eyebrow')}</p>
-              <h2 className="section-title">{t('promotion.title')}</h2>
-              <p className="lead-copy">{t('promotion.intro')}</p>
+            <motion.div className="promotion-heading" {...headingReveal}>
+              <motion.p className="eyebrow" variants={headingLine}>{t('promotion.eyebrow')}</motion.p>
+              <motion.h2 className="section-title" variants={headingLine}>{t('promotion.title')}</motion.h2>
+              <motion.p className="lead-copy" variants={headingLine}>{t('promotion.intro')}</motion.p>
             </motion.div>
             <div className="promo-grid">
               <motion.div {...reveal}><VideoPanel src={asset('videos/idol-promo-01.mp4')} poster={asset('images/group-poster.png')} title={t('promotion.film1')} ratio="portrait" missingMessage={t('promotion.missing')} /></motion.div>
@@ -386,7 +408,7 @@ function App() {
 
       <footer><div className="section-shell"><strong>{t('footer.copy')}</strong><span>{t('footer.notice')}</span></div></footer>
       <MemberModal member={selectedMember} onClose={closeMember} asset={asset} />
-    </div>
+    </div></MotionConfig>
   )
 }
 
