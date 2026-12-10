@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useSpring } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { members, type Member } from './data/members'
 import { MemberModal } from './components/MemberModal'
@@ -166,23 +166,48 @@ function App() {
   const { t, i18n } = useTranslation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [selectedMember, setSelectedMember] = useState<Member | null>(null)
+  const [scrollProgress, setScrollProgress] = useState(0)
+  const posterX = useSpring(0, { stiffness: 110, damping: 18 })
+  const posterY = useSpring(0, { stiffness: 110, damping: 18 })
   const closeMember = useCallback(() => setSelectedMember(null), [])
 
   useEffect(() => {
     document.documentElement.lang = i18n.language === 'zh' ? 'zh-CN' : i18n.language
   }, [i18n.language])
 
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight
+      setScrollProgress(scrollable > 0 ? window.scrollY / scrollable : 0)
+    }
+    updateProgress()
+    window.addEventListener('scroll', updateProgress, { passive: true })
+    return () => window.removeEventListener('scroll', updateProgress)
+  }, [])
+
   const changeLanguage = (language: string) => {
     i18n.changeLanguage(language)
     localStorage.setItem('recall-language', language)
   }
 
+  const movePoster = (event: React.PointerEvent<HTMLElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    posterX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 20)
+    posterY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 16)
+  }
+
+  const resetPoster = () => {
+    posterX.set(0)
+    posterY.set(0)
+  }
+
   return (
     <div className="site">
       <div className="noise" aria-hidden="true" />
+      <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Re:Call home">
-          <img src={asset('images/logo.png')} alt="MEMORA" />
+          <img src={asset('images/logo-transparent.png')} alt="MEMORA" />
         </a>
         <nav className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
           {navItems.map((item) => <a key={item} href={`#${item}`} onClick={() => setMenuOpen(false)}>{t(`nav.${item}`)}</a>)}
@@ -201,7 +226,7 @@ function App() {
       </header>
 
       <main>
-        <section id="home" className="hero">
+        <section id="home" className="hero" onPointerMove={movePoster} onPointerLeave={resetPoster}>
           <div className="hero-orbit" aria-hidden="true" />
           <div className="hero-copy">
             <motion.p className="eyebrow" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>{t('hero.eyebrow')}</motion.p>
@@ -212,7 +237,7 @@ function App() {
               <a className="button button--ghost" href="#reservation">{t('hero.reserve')}</a>
             </motion.div>
           </div>
-          <motion.div className="hero-poster" initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, delay: 0.2 }}>
+          <motion.div className="hero-poster" style={{ x: posterX, y: posterY }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} whileHover={{ scale: 1.015 }} transition={{ duration: 1, delay: 0.2 }}>
             <span className="poster-code">RE:CALL // 09 SIGNALS</span>
             <img src={asset('images/group-poster.png')} alt="MEMORA nine-member group poster" />
           </motion.div>
