@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@font-face { font-family: 'CIP Korean Heading'; src: url('./assets/fonts/cip-heading.woff2') format('woff2'); font-style: normal; font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'CIP Korean Body'; src: url('./assets/fonts/cip-body.woff2') format('woff2'); font-style: normal; font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'CIP Chinese Heading'; src: url('./assets/fonts/cip-zh-heading.woff2') format('woff2'); font-style: normal; font-weight: 400 900; font-display: swap; unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+@font-face { font-family: 'CIP Chinese Body'; src: url('./assets/fonts/cip-zh-body.woff2') format('woff2'); font-style: normal; font-weight: 400 900; font-display: swap; unicode-range: U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF, U+FF00-FFEF; }
+
 :root {
   color: #f3f4ff;
   background: #060615;
@@ -242,6 +247,14 @@ footer { padding: 28px 0 38px; border-top: 1px solid var(--line); background: rg
 footer .section-shell { display: flex; align-items: center; justify-content: space-between; gap: 30px; }
 footer strong { font-size: .72rem; letter-spacing: .12em; }
 footer span { color: #777d98; font: 500 .56rem "IBM Plex Mono", monospace; letter-spacing: .1em; }
+
+/* CIP typography: Chinese characters use the supplied Chinese faces, with
+   Korean, Latin and numerals consistently set in the supplied companion faces. */
+:root { --cip-body: 'CIP Korean Body', sans-serif; --cip-heading: 'CIP Korean Heading', sans-serif; }
+html[lang='zh-CN'] { --cip-body: 'CIP Chinese Body', 'CIP Korean Body', sans-serif; --cip-heading: 'CIP Chinese Heading', 'CIP Korean Heading', sans-serif; }
+body, body * { font-family: var(--cip-body); }
+body :is(h1, h2, h3, h4, h5, h6, .section-title, .hero h1 span, .floor-number, .portal-card strong, .member-card strong, .booking-panel-head, .opening-word) { font-family: var(--cip-heading); }
+html[lang='zh-CN'] :is(.section-title, .hero h1, .floor-copy h3, .modal-copy h2) { letter-spacing: -.02em; line-height: 1.12; }
 
 @media (max-width: 1050px) {
   .site-header nav { gap: 15px; }
