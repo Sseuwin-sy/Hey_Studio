@@ -353,6 +353,12 @@ function App() {
                       <VideoPanel src={asset('videos/floor-1-tour.mp4')} poster={asset('images/group-poster.png')} title={t('explore.tourTitle')} ratio="landscape" missingMessage={t('explore.tourMissing')} />
                     </motion.div>
                   )}
+                  {floor === 5 && (
+                    <motion.div className="tour-video" {...reveal}>
+                      <div><p className="eyebrow">16:9 / GUIDED ROUTE</p><h3>{t('explore.floor5TourTitle')}</h3><p>{t('explore.floor5TourBody')}</p></div>
+                      <VideoPanel src={asset('videos/floor-5-tour.mp4')} poster={asset('images/floor-5.png')} title={t('explore.floor5TourTitle')} ratio="landscape" missingMessage={t('explore.floor5TourMissing')} />
+                    </motion.div>
+                  )}
                 </div>
               ))}
             </div>
